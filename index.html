@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuralVerse AI - Advanced Multi-Domain Chatbot Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.8); }
+        }
+        
+        .typing-indicator span {
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .gradient-border {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #3b82f6);
+            background-size: 200% 200%;
+            animation: gradient-shift 3s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .message-fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+        }
+        
+        .ai-thinking {
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.3), transparent);
+            background-size: 200% 100%;
+            animation: thinking 1.5s linear infinite;
+        }
+        
+        @keyframes thinking {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            transform: translateX(400px);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .toast-error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        
+        .toast-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+        
+        .toast-info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        
+        /* Confirm Dialog */
+        .confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .confirm-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .confirm-box {
+            background: white dark:bg-gray-800;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        
+        .confirm-overlay.show .confirm-box {
+            transform: scale(1);
+        }
+        
+        .toggle-checkbox {
+            appearance: none;
+            width: 44px;
+            height: 24px;
+            background: #cbd5e0;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .toggle-checkbox:checked {
+            background: #3b82f6;
+        }
+        
+        .toggle-checkbox::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-checkbox:checked::after {
+            transform: translateX(20px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmDialog" class="confirm-overlay">
+        <div class="confirm-box">
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="w-12 h-12 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
+                    <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Confirm Deletion</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400" id="confirmMessage">Are you sure you want to delete this item?</p>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button onclick="closeConfirmDialog()" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600">
+                    Cancel
+                </button>
+                <button onclick="confirmDelete()" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-lg sticky top-0 z-50 transition-colors duration-300">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800 dark:text-white">NeuralVerse AI</h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Advanced Multi-Domain Intelligence</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Model Selector -->
+                    <select id="modelSelector" class="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="gpt4-turbo">GPT-4 Turbo</option>
+                        <option value="claude-3-opus">Claude 3 Opus</option>
+                        <option value="gemini-pro">Gemini Pro</option>
+                        <option value="llama-3">Llama 3</option>
+                        <option value="mistral-large">Mistral Large</option>
+                        <option value="mixtral">Mixtral 8x7B</option>
+                        <option value="cohere-command">Cohere Command</option>
+                        <option value="palm-2">PaLM 2</option>
+                    </select>
+                    
+                    <!-- Domain Selector -->
+                    <select id="domainSelector" class="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="general">General Knowledge</option>
+                        <option value="healthcare">Healthcare & Medicine</option>
+                        <option value="finance">Finance & Banking</option>
+                        <option value="technology">Technology & IT</option>
+                        <option value="education">Education & Learning</option>
+                        <option value="legal">Legal & Compliance</option>
+                        <option value="marketing">Marketing & Sales</option>
+                        <option value="manufacturing">Manufacturing</option>
+                        <option value="retail">Retail & E-commerce</option>
+                        <option value="real-estate">Real Estate</option>
+                        <option value="automotive">Automotive</option>
+                        <option value="aerospace">Aerospace</option>
+                        <option value="energy">Energy & Utilities</option>
+                        <option value="agriculture">Agriculture</option>
+                        <option value="entertainment">Entertainment</option>
+                    </select>
+                    
+                    <!-- Settings Button -->
+                    <button onclick="toggleSettings()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        <i class="fas fa-cog text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        <i class="fas fa-moon text-gray-600 dark:text-gray-400" id="themeIcon"></i>
+                    </button>
+                    
+                    <!-- Fullscreen -->
+                    <button onclick="toggleFullscreen()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        <i class="fas fa-expand text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex h-[calc(100vh-64px)]">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-300" id="sidebar">
+            <div class="p-4">
+                <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">CONVERSATIONS</h3>
+                <button onclick="newChat()" class="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors mb-4">
+                    <i class="fas fa-plus mr-2"></i>New Chat
+                </button>
+                
+                <div id="chatHistory" class="space-y-2 max-h-48 overflow-y-auto scrollbar-custom">
+                    <!-- Chat history items will be added here -->
+                </div>
+                
+                <!-- Prompt Library Module -->
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">PROMPT LIBRARY</h3>
+                    <button onclick="openPromptLibrary()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-book mr-2"></i>My Prompts
+                    </button>
+                    <button onclick="openPromptSettings()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300">
+                        <i class="fas fa-sliders-h mr-2"></i>Prompt Settings
+                    </button>
+                </div>
+                
+                <!-- Knowledge Base Module -->
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">KNOWLEDGE BASE</h3>
+                    <button onclick="openKnowledgeBase()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-database mr-2"></i>Data Sources
+                    </button>
+                    <button onclick="openKBSettings()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300">
+                        <i class="fas fa-cog mr-2"></i>KB Settings
+                    </button>
+                </div>
+                
+                <!-- Billing & Payments -->
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">BILLING</h3>
+                    <button onclick="openPayments()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-credit-card mr-2"></i>Payments
+                    </button>
+                    <button onclick="openBilling()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300">
+                        <i class="fas fa-file-invoice-dollar mr-2"></i>Billing History
+                    </button>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">QUICK ACTIONS</h3>
+                    <div class="space-y-2">
+                        <button onclick="showTemplates()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300">
+                            <i class="fas fa-file-alt mr-2"></i>Templates
+                        </button>
+                        <button onclick="showIntegrations()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300">
+                            <i class="fas fa-plug mr-2"></i>Integrations
+                        </button>
+                        <button onclick="showAnalytics()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300">
+                            <i class="fas fa-chart-bar mr-2"></i>Analytics
+                        </button>
+                        <button onclick="exportChat()" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm text-gray-700 dark:text-gray-300">
+                            <i class="fas fa-download mr-2"></i>Export Chat
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">API Credits</span>
+                        <span class="font-semibold text-green-500">9,847</span>
+                    </div>
+                    <div class="mt-2 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div class="bg-green-500 h-2 rounded-full" style="width: 65%"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Chat Area -->
+        <main class="flex-1 flex flex-col">
+            <!-- Chat Messages -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-custom">
+                <!-- Welcome Message -->
+                <div class="text-center py-8">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mb-4">
+                        <i class="fas fa-robot text-white text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Welcome to NeuralVerse AI</h2>
+                    <p class="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+                        Your advanced multi-domain AI assistant. Powered by cutting-edge models for comprehensive knowledge across all industries.
+                    </p>
+                    
+                    <!-- Feature Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 max-w-4xl mx-auto">
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer" onclick="insertPrompt('Generate a business plan')">
+                            <i class="fas fa-briefcase text-blue-500 text-2xl mb-2"></i>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Business Analysis</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer" onclick="insertPrompt('Analyze this data')">
+                            <i class="fas fa-chart-line text-green-500 text-2xl mb-2"></i>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Data Analytics</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer" onclick="insertPrompt('Write code for')">
+                            <i class="fas fa-code text-purple-500 text-2xl mb-2"></i>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Code Generation</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer" onclick="insertPrompt('Create an image of')">
+                            <i class="fas fa-image text-pink-500 text-2xl mb-2"></i>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Image Creation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+                <!-- Advanced Features Bar -->
+                <div class="flex items-center space-x-2 mb-3 overflow-x-auto">
+                    <button onclick="toggleVoiceInput()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Voice Input">
+                        <i class="fas fa-microphone text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="toggleCamera()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Camera">
+                        <i class="fas fa-camera text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="toggleFileUpload()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Upload File">
+                        <i class="fas fa-paperclip text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="toggleCodeEditor()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Code Editor">
+                        <i class="fas fa-terminal text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="toggleWhiteboard()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Whiteboard">
+                        <i class="fas fa-chalkboard text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="toggleMindMap()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Mind Map">
+                        <i class="fas fa-project-diagram text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="toggleScreenshare()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Screen Share">
+                        <i class="fas fa-desktop text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="toggleTranslate()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Translate">
+                        <i class="fas fa-language text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="insertPromptFromLibrary()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Insert from Library">
+                        <i class="fas fa-book-open text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                    <button onclick="insertKnowledgeBase()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors" title="Knowledge Base">
+                        <i class="fas fa-brain text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                </div>
+                
+                <!-- Input Form -->
+                <form id="chatForm" class="flex items-end space-x-2">
+                    <div class="flex-1 relative">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="Ask anything... (Press Enter to send, Shift+Enter for new line)"
+                            class="w-full px-4 py-3 bg-gray-100 dark:bg-gray-700 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 dark:text-gray-300"
+                            rows="1"
+                            onkeydown="handleKeyPress(event)"
+                        ></textarea>
+                        <div class="absolute bottom-2 right-2 text-xs text-gray-500 dark:text-gray-400">
+                            <span id="charCount">0</span>/4000
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center">
+                        <i class="fas fa-paper-plane mr-2"></i>Send
+                    </button>
+                </form>
+                
+                <!-- File Upload Area (Hidden by default) -->
+                <div id="fileUploadArea" class="hidden mt-3 p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+                    <input type="file" id="fileInput" multiple accept="image/*,.pdf,.doc,.docx,.txt,.csv,.json" class="hidden" onchange="handleFileUpload(event)">
+                    <label for="fileInput" class="cursor-pointer text-center">
+                        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Drop files here or click to upload</p>
+                    </label>
+                    <div id="uploadedFiles" class="mt-3 space-y-2"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel -->
+        <aside class="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 transition-all duration-300" id="rightPanel">
+            <div class="p-4">
+                <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">AI CAPABILITIES</h3>
+                
+                <!-- Model Info -->
+                <div class="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-700 dark:to-gray-700 p-4 rounded-lg mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Current Model</span>
+                        <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded-full">Active</span>
+                    </div>
+                    <p class="text-lg font-bold text-gray-800 dark:text-white" id="currentModelName">GPT-4 Turbo</p>
+                    <div class="mt-2 space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-600 dark:text-gray-400">Context Window</span>
+                            <span class="text-gray-800 dark:text-gray-200">128K tokens</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-600 dark:text-gray-400">Response Time</span>
+                            <span class="text-gray-800 dark:text-gray-200">~2.3s</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Features Toggle -->
+                <div class="space-y-3">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Web Search</span>
+                        <input type="checkbox" checked class="toggle-checkbox">
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Code Execution</span>
+                        <input type="checkbox" checked class="toggle-checkbox">
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Image Analysis</span>
+                        <input type="checkbox" checked class="toggle-checkbox">
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Voice Response</span>
+                        <input type="checkbox" class="toggle-checkbox">
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Memory Mode</span>
+                        <input type="checkbox" checked class="toggle-checkbox">
+                    </label>
+                </div>
+                
+                <!-- Statistics -->
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">SESSION STATS</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                            <p class="text-xs text-gray-600 dark:text-gray-400">Messages</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-white" id="messageCount">0</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                            <p class="text-xs text-gray-600 dark:text-gray-400">Tokens Used</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-white" id="tokenCount">0</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                            <p class="text-xs text-gray-600 dark:text-gray-400">Response Rate</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-white">98%</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                            <p class="text-xs text-gray-600 dark:text-gray-400">Satisfaction</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-white">4.8/5</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activities -->
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">RECENT ACTIVITIES</h3>
+                    <div class="space-y-2" id="recentActivities">
+                        <div class="flex items-center space-x-2 text-xs">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span class="text-gray-600 dark:text-gray-400">System initialized</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Prompt Library Modal -->
+    <div id="promptLibraryModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-5xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Prompt Library</h2>
+                <button onclick="closePromptLibrary()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="mb-4 flex justify-between items-center">
+                <div class="flex space-x-2">
+                    <button onclick="createNewPrompt()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                        <i class="fas fa-plus mr-2"></i>New Prompt
+                    </button>
+                    <button onclick="importPrompts()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
+                        <i class="fas fa-upload mr-2"></i>Import
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="text" placeholder="Search prompts..." class="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                    <select class="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                        <option>All Categories</option>
+                        <option>Business</option>
+                        <option>Technical</option>
+                        <option>Creative</option>
+                        <option>Analysis</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="promptLibraryGrid">
+                <!-- Prompts will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Prompt Settings Modal -->
+    <div id="promptSettingsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-3xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Prompt Settings</h2>
+                <button onclick="closePromptSettings()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">DEFAULT PROMPT PARAMETERS</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Temperature</label>
+                            <input type="range" min="0" max="2" step="0.1" value="0.7" class="w-full">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>Precise</span>
+                                <span>Creative</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Max Tokens</label>
+                            <input type="number" value="2048" class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Top P</label>
+                            <input type="range" min="0" max="1" step="0.1" value="0.9" class="w-full">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Frequency Penalty</label>
+                            <input type="range" min="0" max="2" step="0.1" value="0" class="w-full">
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">PROMPT TEMPLATES</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between cursor-pointer p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Include system message</span>
+                            <input type="checkbox" checked class="toggle-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Auto-save prompts</span>
+                            <input type="checkbox" checked class="toggle-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Show prompt suggestions</span>
+                            <input type="checkbox" checked class="toggle-checkbox">
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end space-x-3">
+                <button onclick="closePromptSettings()" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+                    Cancel
+                </button>
+                <button onclick="savePromptSettings()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Knowledge Base Modal -->
+    <div id="knowledgeBaseModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-5xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Knowledge Base</h2>
+                <button onclick="closeKnowledgeBase()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="mb-4 flex justify-between items-center">
+                <div class="flex space-x-2">
+                    <button onclick="addDataSource()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                        <i class="fas fa-plus mr-2"></i>Add Data Source
+                    </button>
+                    <button onclick="syncKnowledgeBase()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
+                        <i class="fas fa-sync mr-2"></i>Sync
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="text" placeholder="Search knowledge base..." class="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                    <select class="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                        <option>All Sources</option>
+                        <option>Documents</option>
+                        <option>Websites</option>
+                        <option>Databases</option>
+                        <option>APIs</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="knowledgeBaseGrid">
+                <!-- Knowledge sources will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments Modal -->
+    <div id="paymentsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-3xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Payment Methods</h2>
+                <button onclick="closePayments()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-gray-800 dark:text-white">Current Plan</h3>
+                        <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm">Pro Plan</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400">Monthly Cost</p>
+                            <p class="font-semibold text-gray-800 dark:text-white">$99/month</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400">Next Billing</p>
+                            <p class="font-semibold text-gray-800 dark:text-white">Dec 15, 2024</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-gray-800 dark:text-white mb-3">Payment Methods</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-cc-visa text-blue-600 text-xl"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800 dark:text-white">Visa ending in 4242</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Expires 12/25</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded-full">Default</span>
+                                <button onclick="confirmDeletePayment('Visa 4242')" class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-cc-mastercard text-red-600 text-xl"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800 dark:text-white">Mastercard ending in 5555</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Expires 08/26</p>
+                                </div>
+                            </div>
+                            <button onclick="confirmDeletePayment('Mastercard 5555')" class="text-red-500 hover:text-red-700">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="addPaymentMethod()" class="mt-3 w-full px-4 py-2 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 dark:text-gray-400 hover:border-gray-400 dark:hover:border-gray-500">
+                        <i class="fas fa-plus mr-2"></i>Add Payment Method
+                    </button>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-gray-800 dark:text-white mb-3">Upgrade Options</h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="p-3 border border-gray-200 dark:border-gray-600 rounded-lg">
+                            <h4 class="font-medium text-gray-800 dark:text-white">Basic</h4>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white">$29</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">/month</p>
+                        </div>
+                        <div class="p-3 border-2 border-blue-500 rounded-lg">
+                            <h4 class="font-medium text-gray-800 dark:text-white">Pro</h4>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white">$99</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">/month</p>
+                            <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full">Current</span>
+                        </div>
+                        <div class="p-3 border border-gray-200 dark:border-gray-600 rounded-lg">
+                            <h4 class="font-medium text-gray-800 dark:text-white">Enterprise</h4>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white">$299</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">/month</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Modal -->
+    <div id="billingModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-4xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Billing History</h2>
+                <button onclick="closeBilling()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="mb-4 flex justify-between items-center">
+                <div class="flex space-x-2">
+                    <select class="px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                        <option>Last 30 days</option>
+                        <option>Last 3 months</option>
+                        <option>Last 6 months</option>
+                        <option>Last year</option>
+                        <option>All time</option>
+                    </select>
+                    <button onclick="downloadInvoices()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
+                        <i class="fas fa-download mr-2"></i>Download All
+                    </button>
+                </div>
+                <div class="text-sm text-gray-600 dark:text-gray-400">
+                    Total: <span class="font-semibold text-gray-800 dark:text-white">$1,188.00</span>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-gray-200 dark:border-gray-700">
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">Date</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">Description</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">Amount</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">Status</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billingTableBody">
+                        <!-- Billing items will be dynamically added here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Settings</h2>
+                <button onclick="toggleSettings()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- API Configuration -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">API CONFIGURATION</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">OpenAI API Key</label>
+                            <input type="password" class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="sk-...">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Temperature</label>
+                            <input type="range" min="0" max="2" step="0.1" value="0.7" class="w-full">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Max Tokens</label>
+                            <input type="number" value="2048" class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Integration Settings -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">INTEGRATIONS</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between cursor-pointer p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-slack text-purple-500"></i>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">Slack</span>
+                            </div>
+                            <input type="checkbox" class="toggle-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-discord text-indigo-500"></i>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">Discord</span>
+                            </div>
+                            <input type="checkbox" class="toggle-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-microsoft text-blue-500"></i>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">Teams</span>
+                            </div>
+                            <input type="checkbox" class="toggle-checkbox">
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Privacy Settings -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">PRIVACY</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Save chat history</span>
+                            <input type="checkbox" checked class="toggle-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Share usage data</span>
+                            <input type="checkbox" class="toggle-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Enable analytics</span>
+                            <input type="checkbox" checked class="toggle-checkbox">
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end space-x-3">
+                <button onclick="toggleSettings()" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600">
+                    Cancel
+                </button>
+                <button onclick="saveSettings()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Integration Modal -->
+    <div id="integrationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-3xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Website Integration</h2>
+                <button onclick="closeIntegrationModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Integration Options -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">CHOOSE INTEGRATION TYPE</h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button onclick="selectIntegration('widget')" class="p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg hover:border-blue-500 transition-colors">
+                            <i class="fas fa-comments text-2xl text-blue-500 mb-2"></i>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Chat Widget</p>
+                        </button>
+                        <button onclick="selectIntegration('api')" class="p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg hover:border-blue-500 transition-colors">
+                            <i class="fas fa-code text-2xl text-green-500 mb-2"></i>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">API Access</p>
+                        </button>
+                        <button onclick="selectIntegration('iframe')" class="p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg hover:border-blue-500 transition-colors">
+                            <i class="fas fa-window-maximize text-2xl text-purple-500 mb-2"></i>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">iFrame Embed</p>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Code Snippet -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">INTEGRATION CODE</h3>
+                    <div class="bg-gray-900 rounded-lg p-4">
+                        <pre><code class="text-sm text-gray-300" id="integrationCode">&lt;!-- NeuralVerse AI Chat Widget --&gt;
+&lt;script src="https://neuralverse.ai/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  NeuralVerseAI.init({
+    apiKey: "your-api-key",
+    position: "bottom-right",
+    theme: "light",
+    domain: "general"
+  });
+&lt;/script&gt;</code></pre>
+                    </div>
+                    <button onclick="copyIntegrationCode()" class="mt-3 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                        <i class="fas fa-copy mr-2"></i>Copy Code
+                    </button>
+                </div>
+                
+                <!-- Customization -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">CUSTOMIZATION</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Widget Position</label>
+                            <select class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                                <option>Bottom Right</option>
+                                <option>Bottom Left</option>
+                                <option>Top Right</option>
+                                <option>Top Left</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Primary Color</label>
+                            <input type="color" value="#3b82f6" class="w-full h-10 rounded-lg cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Welcome Message</label>
+                            <input type="text" value="Hello! How can I help you?" class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 dark:text-gray-300 mb-1">Brand Name</label>
+                            <input type="text" placeholder="Your Brand" class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Templates Modal -->
+    <div id="templatesModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-4xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Prompt Templates</h2>
+                <button onclick="closeTemplatesModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg cursor-pointer hover:shadow-lg transition-shadow" onclick="useTemplate('business-plan')">
+                    <i class="fas fa-briefcase text-blue-500 text-xl mb-2"></i>
+                    <h3 class="font-semibold text-gray-800 dark:text-white mb-1">Business Plan</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Generate comprehensive business plans</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg cursor-pointer hover:shadow-lg transition-shadow" onclick="useTemplate('marketing')">
+                    <i class="fas fa-bullhorn text-green-500 text-xl mb-2"></i>
+                    <h3 class="font-semibold text-gray-800 dark:text-white mb-1">Marketing Strategy</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Create marketing campaigns</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg cursor-pointer hover:shadow-lg transition-shadow" onclick="useTemplate('code-review')">
+                    <i class="fas fa-code text-purple-500 text-xl mb-2"></i>
+                    <h3 class="font-semibold text-gray-800 dark:text-white mb-1">Code Review</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Analyze and improve code</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg cursor-pointer hover:shadow-lg transition-shadow" onclick="useTemplate('research')">
+                    <i class="fas fa-microscope text-pink-500 text-xl mb-2"></i>
+                    <h3 class="font-semibold text-gray-800 dark:text-white mb-1">Research Paper</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Generate research content</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg cursor-pointer hover:shadow-lg transition-shadow" onclick="useTemplate('email')">
+                    <i class="fas fa-envelope text-indigo-500 text-xl mb-2"></i>
+                    <h3 class="font-semibold text-gray-800 dark:text-white mb-1">Email Templates</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Professional email drafts</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg cursor-pointer hover:shadow-lg transition-shadow" onclick="useTemplate('presentation')">
+                    <i class="fas fa-presentation text-yellow-500 text-xl mb-2"></i>
+                    <h3 class="font-semibold text-gray-800 dark:text-white mb-1">Presentation</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Create presentation outlines</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Dashboard -->
+    <div id="analyticsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-5xl max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white">Analytics Dashboard</h2>
+                <button onclick="closeAnalyticsModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="bg-gradient-to-br from-blue-500 to-blue-600 p-4 rounded-lg text-white">
+                    <p class="text-sm opacity-90">Total Conversations</p>
+                    <p class="text-2xl font-bold">1,234</p>
+                    <p class="text-xs mt-1">+12% from last month</p>
+                </div>
+                <div class="bg-gradient-to-br from-green-500 to-green-600 p-4 rounded-lg text-white">
+                    <p class="text-sm opacity-90">Active Users</p>
+                    <p class="text-2xl font-bold">892</p>
+                    <p class="text-xs mt-1">+8% from last month</p>
+                </div>
+                <div class="bg-gradient-to-br from-purple-500 to-purple-600 p-4 rounded-lg text-white">
+                    <p class="text-sm opacity-90">API Calls</p>
+                    <p class="text-2xl font-bold">45.2K</p>
+                    <p class="text-xs mt-1">+25% from last month</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-6">
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">USAGE OVER TIME</h3>
+                    <canvas id="usageChart"></canvas>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">TOP DOMAINS</h3>
+                    <canvas id="domainsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentChatId = Date.now();
+        let messageHistory = [];
+        let isTyping = false;
+        let isDarkMode = false;
+        let totalTokens = 0;
+        let messageCount = 0;
+        let deleteCallback = null;
+        let toastQueue = [];
+
+        // Domain-specific knowledge bases
+        const domainKnowledge = {
+            'healthcare': {
+                expertise: ['Medical diagnosis', 'Drug information', 'Treatment protocols', 'Medical research', 'Health regulations'],
+                context: 'Acting as a healthcare AI assistant with access to medical databases and clinical guidelines...'
+            },
+            'finance': {
+                expertise: ['Financial analysis', 'Investment strategies', 'Risk management', 'Market trends', 'Compliance'],
+                context: 'As a financial AI expert with real-time market data and regulatory knowledge...'
+            },
+            'technology': {
+                expertise: ['Software development', 'System architecture', 'Cloud computing', 'AI/ML', 'Cybersecurity'],
+                context: 'As a technology expert with up-to-date knowledge of current tech trends and best practices...'
+            },
+            'education': {
+                expertise: ['Curriculum design', 'Learning methodologies', 'Educational technology', 'Assessment strategies', 'Pedagogy'],
+                context: 'As an educational AI assistant with expertise in modern teaching methods and learning sciences...'
+            },
+            'legal': {
+                expertise: ['Contract law', 'Compliance', 'Intellectual property', 'Litigation support', 'Legal research'],
+                context: 'As a legal AI assistant with access to legal databases and regulatory frameworks...'
+            },
+            'marketing': {
+                expertise: ['Digital marketing', 'Content strategy', 'SEO/SEM', 'Social media', 'Brand management'],
+                context: 'As a marketing AI expert with knowledge of current marketing trends and strategies...'
+            },
+            'manufacturing': {
+                expertise: ['Process optimization', 'Quality control', 'Supply chain', 'Industry 4.0', 'Safety protocols'],
+                context: 'As a manufacturing AI expert with knowledge of modern production techniques...'
+            },
+            'retail': {
+                expertise: ['E-commerce', 'Customer experience', 'Inventory management', 'POS systems', 'Retail analytics'],
+                context: 'As a retail AI expert with insights into consumer behavior and retail operations...'
+            },
+            'real-estate': {
+                expertise: ['Property valuation', 'Market analysis', 'Property management', 'Investment analysis', 'Legal compliance'],
+                context: 'As a real estate AI expert with access to property data and market trends...'
+            },
+            'automotive': {
+                expertise: ['Vehicle engineering', 'Autonomous driving', 'Electrification', 'Supply chain', 'Manufacturing'],
+                context: 'As an automotive AI expert with knowledge of vehicle technology and industry trends...'
+            },
+            'aerospace': {
+                expertise: ['Aerodynamics', 'Avionics', 'Space technology', 'Safety systems', 'Regulatory compliance'],
+                context: 'As an aerospace AI expert with technical knowledge of aviation and space systems...'
+            },
+            'energy': {
+                expertise: ['Renewable energy', 'Grid management', 'Energy efficiency', 'Policy & regulation', 'Sustainability'],
+                context: 'As an energy AI expert with knowledge of energy systems and sustainability practices...'
+            },
+            'agriculture': {
+                expertise: ['Crop management', 'Precision farming', 'Sustainable practices', 'Supply chain', 'Agri-tech'],
+                context: 'As an agriculture AI expert with knowledge of modern farming techniques...'
+            },
+            'entertainment': {
+                expertise: ['Content creation', 'Media production', 'Distribution', 'Fan engagement', 'Monetization'],
+                context: 'As an entertainment AI expert with insights into media and content creation...'
+            },
+            'general': {
+                expertise: ['General knowledge', 'Problem solving', 'Creative writing', 'Analysis', 'Research'],
+                context: 'As a versatile AI assistant with broad knowledge across multiple domains...'
+            }
+        };
+
+        // AI Models configuration
+        const aiModels = {
+            'gpt4-turbo': {
+                name: 'GPT-4 Turbo',
+                maxTokens: 128000,
+                capabilities: ['text', 'code', 'analysis', 'reasoning'],
+                speed: 'fast',
+                cost: 'high'
+            },
+            'claude-3-opus': {
+                name: 'Claude 3 Opus',
+                maxTokens: 200000,
+                capabilities: ['text', 'code', 'analysis', 'reasoning'],
+                speed: 'medium',
+                cost: 'high'
+            },
+            'gemini-pro': {
+                name: 'Gemini Pro',
+                maxTokens: 32768,
+                capabilities: ['text', 'image', 'code', 'multimodal'],
+                speed: 'fast',
+                cost: 'medium'
+            },
+            'llama-3': {
+                name: 'Llama 3',
+                maxTokens: 8192,
+                capabilities: ['text', 'code', 'reasoning'],
+                speed: 'fast',
+                cost: 'low'
+            },
+            'mistral-large': {
+                name: 'Mistral Large',
+                maxTokens: 32768,
+                capabilities: ['text', 'code', 'multilingual'],
+                speed: 'fast',
+                cost: 'medium'
+            },
+            'mixtral': {
+                name: 'Mixtral 8x7B',
+                maxTokens: 32768,
+                capabilities: ['text', 'code', 'reasoning'],
+                speed: 'very-fast',
+                cost: 'low'
+            },
+            'cohere-command': {
+                name: 'Cohere Command',
+                maxTokens: 4096,
+                capabilities: ['text', 'generation', 'summarization'],
+                speed: 'fast',
+                cost: 'medium'
+            },
+            'palm-2': {
+                name: 'PaLM 2',
+                maxTokens: 8192,
+                capabilities: ['text', 'code', 'reasoning'],
+                speed: 'medium',
+                cost: 'medium'
+            }
+        };
+
+        // Prompt Library Data
+        const promptLibrary = [
+            {
+                id: 1,
+                title: "Business Plan Generator",
+                category: "Business",
+                prompt: "Generate a comprehensive business plan for a [TYPE] business in the [INDUSTRY] industry, including market analysis, financial projections, and growth strategy.",
+                usage: 245,
+                favorite: true
+            },
+            {
+                id: 2,
+                title: "Code Review Assistant",
+                category: "Technical",
+                prompt: "Review the following code for best practices, performance optimization, and potential security vulnerabilities:\n\n[CODE]",
+                usage: 189,
+                favorite: false
+            },
+            {
+                id: 3,
+                title: "Marketing Campaign Ideas",
+                category: "Marketing",
+                prompt: "Generate 5 creative marketing campaign ideas for a [PRODUCT] targeting [AUDIENCE], including key messaging and channel recommendations.",
+                usage: 156,
+                favorite: true
+            },
+            {
+                id: 4,
+                title: "Data Analysis Report",
+                category: "Analysis",
+                prompt: "Analyze the following dataset and provide insights, trends, and recommendations:\n\n[DATA]",
+                usage: 134,
+                favorite: false
+            },
+            {
+                id: 5,
+                title: "Email Template Creator",
+                category: "Business",
+                prompt: "Create a professional email template for [PURPOSE] with subject line, body, and call-to-action.",
+                usage: 298,
+                favorite: true
+            },
+            {
+                id: 6,
+                title: "Learning Plan Generator",
+                category: "Education",
+                prompt: "Create a structured learning plan for [TOPIC] with milestones, resources, and timeline.",
+                usage: 87,
+                favorite: false
+            }
+        ];
+
+        // Knowledge Base Data
+        const knowledgeBase = [
+            {
+                id: 1,
+                name: "Company Documentation",
+                type: "Documents",
+                size: "2.4 GB",
+                lastUpdated: "2024-11-20",
+                status: "Active",
+                icon: "fa-file-alt"
+            },
+            {
+                id: 2,
+                name: "Product Database",
+                type: "Database",
+                size: "1.8 GB",
+                lastUpdated: "2024-11-19",
+                status: "Active",
+                icon: "fa-database"
+            },
+            {
+                id: 3,
+                name: "Support Tickets",
+                type: "API",
+                size: "500 MB",
+                lastUpdated: "2024-11-18",
+                status: "Active",
+                icon: "fa-plug"
+            },
+            {
+                id: 4,
+                name: "Training Materials",
+                type: "Documents",
+                size: "3.2 GB",
+                lastUpdated: "2024-11-15",
+                status: "Syncing",
+                icon: "fa-graduation-cap"
+            },
+            {
+                id: 5,
+                name: "FAQ Website",
+                type: "Website",
+                size: "120 MB",
+                lastUpdated: "2024-11-14",
+                status: "Active",
+                icon: "fa-globe"
+            },
+            {
+                id: 6,
+                name: "Customer Reviews",
+                type: "API",
+                size: "800 MB",
+                lastUpdated: "2024-11-13",
+                status: "Active",
+                icon: "fa-star"
+            }
+        ];
+
+        // Billing Data
+        const billingData = [
+            {
+                date: "2024-11-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-11-001"
+            },
+            {
+                date: "2024-10-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-10-001"
+            },
+            {
+                date: "2024-09-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-09-001"
+            },
+            {
+                date: "2024-08-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-08-001"
+            },
+            {
+                date: "2024-07-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-07-001"
+            },
+            {
+                date: "2024-06-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-06-001"
+            },
+            {
+                date: "2024-05-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-05-001"
+            },
+            {
+                date: "2024-04-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-04-001"
+            },
+            {
+                date: "2024-03-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-03-001"
+            },
+            {
+                date: "2024-02-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-02-001"
+            },
+            {
+                date: "2024-01-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2024-01-001"
+            },
+            {
+                date: "2023-12-15",
+                description: "Pro Plan Subscription",
+                amount: "$99.00",
+                status: "Paid",
+                invoice: "INV-2023-12-001"
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            checkDarkMode();
+            loadChatHistory();
+            initializeCharts();
+            loadPromptLibrary();
+            loadKnowledgeBase();
+            loadBillingData();
+        });
+
+        function initializeEventListeners() {
+            // Chat form submission
+            document.getElementById('chatForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                sendMessage();
+            });
+
+            // Message input character counter
+            document.getElementById('messageInput').addEventListener('input', function(e) {
+                const charCount = e.target.value.length;
+                document.getElementById('charCount').textContent = charCount;
+                
+                // Auto-resize textarea
+                e.target.style.height = 'auto';
+                e.target.style.height = Math.min(e.target.scrollHeight, 200) + 'px';
+            });
+
+            // Model selector change
+            document.getElementById('modelSelector').addEventListener('change', function(e) {
+                updateModelInfo(e.target.value);
+            });
+
+            // Domain selector change
+            document.getElementById('domainSelector').addEventListener('change', function(e) {
+                updateDomainContext(e.target.value);
+            });
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'info', duration = 3000) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type} text-white px-6 py-4 rounded-lg shadow-lg flex items-center space-x-3`;
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+            
+            toast.innerHTML = `
+                <i class="fas ${icons[type]} text-xl"></i>
+                <span>${message}</span>
+            `;
+            
+            document.getElementById('toastContainer').appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Remove after duration
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        // Confirmation Dialog System
+        function showConfirmDialog(message, callback) {
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmDialog').classList.add('show');
+            deleteCallback = callback;
+        }
+
+        function closeConfirmDialog() {
+            document.getElementById('confirmDialog').classList.remove('show');
+            deleteCallback = null;
+        }
+
+        function confirmDelete() {
+            if (deleteCallback) {
+                deleteCallback();
+            }
+            closeConfirmDialog();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message || isTyping) return;
+            
+            // Add user message
+            addMessage('user', message);
+            input.value = '';
+            document.getElementById('charCount').textContent = '0';
+            input.style.height = 'auto';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate AI response
+            setTimeout(() => {
+                hideTypingIndicator();
+                generateAIResponse(message);
+            }, 1000 + Math.random() * 2000);
+            
+            // Update stats
+            messageCount++;
+            updateStats();
+        }
+
+        function addMessage(role, content, type = 'text') {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} message-fade-in`;
+            
+            const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const selectedModel = document.getElementById('modelSelector').value;
+            const selectedDomain = document.getElementById('domainSelector').value;
+            
+            if (role === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="max-w-xl">
+                        <div class="bg-blue-500 text-white px-4 py-3 rounded-lg">
+                            <p class="text-sm">${escapeHtml(content)}</p>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1 text-right">${timestamp}</p>
+                    </div>
+                `;
+            } else {
+                let messageContent = '';
+                
+                if (type === 'code') {
+                    messageContent = `<pre class="bg-gray-900 text-gray-300 p-4 rounded-lg overflow-x-auto"><code>${escapeHtml(content)}</code></pre>`;
+                } else if (type === 'image') {
+                    messageContent = `<img src="${content}" alt="Generated" class="rounded-lg max-w-full">`;
+                } else if (type === 'chart') {
+                    messageContent = `<div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg"><canvas id="chart-${Date.now()}" width="400" height="200"></canvas></div>`;
+                } else {
+                    messageContent = `<div class="prose dark:prose-invert max-w-none">${marked.parse(content)}</div>`;
+                }
+                
+                messageDiv.innerHTML = `
+                    <div class="max-w-xl">
+                        <div class="flex items-start space-x-2">
+                            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-white text-sm"></i>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 px-4 py-3 rounded-lg shadow-md">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full">${aiModels[selectedModel].name}</span>
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-2 py-1 rounded-full">${selectedDomain}</span>
+                                </div>
+                                ${messageContent}
+                                <div class="flex items-center space-x-3 mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+                                    <button onclick="copyMessage(this)" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-sm">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                    <button onclick="regenerateResponse()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-sm">
+                                        <i class="fas fa-redo"></i>
+                                    </button>
+                                    <button onclick="likeMessage(this)" class="text-gray-500 hover:text-green-500 dark:text-gray-400 dark:hover:text-green-400 text-sm">
+                                        <i class="fas fa-thumbs-up"></i>
+                                    </button>
+                                    <button onclick="dislikeMessage(this)" class="text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 text-sm">
+                                        <i class="fas fa-thumbs-down"></i>
+                                    </button>
+                                    <span class="text-xs text-gray-500 ml-auto">${timestamp}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Store in history
+            messageHistory.push({role, content, type, timestamp, model: selectedModel, domain: selectedDomain});
+        }
+
+        function generateAIResponse(userMessage) {
+            const selectedModel = document.getElementById('modelSelector').value;
+            const selectedDomain = document.getElementById('domainSelector').value;
+            
+            // Simulate different response types based on message content
+            let responseType = 'text';
+            let response = '';
+            
+            if (userMessage.toLowerCase().includes('code') || userMessage.toLowerCase().includes('program')) {
+                responseType = 'code';
+                response = generateCodeResponse(userMessage);
+            } else if (userMessage.toLowerCase().includes('image') || userMessage.toLowerCase().includes('generate')) {
+                responseType = 'image';
+                response = `https://picsum.photos/seed/${Date.now()}/400/300.jpg`;
+            } else if (userMessage.toLowerCase().includes('chart') || userMessage.toLowerCase().includes('graph')) {
+                responseType = 'chart';
+                response = generateChartResponse();
+            } else {
+                response = generateTextResponse(userMessage, selectedDomain);
+            }
+            
+            addMessage('assistant', response, responseType);
+            
+            // Update token count
+            totalTokens += Math.floor(Math.random() * 500) + 100;
+            updateStats();
+            
+            // Add to recent activities
+            addRecentActivity(`Response generated using ${aiModels[selectedModel].name}`);
+        }
+
+        function generateTextResponse(message, domain) {
+            const context = domainKnowledge[domain].context;
+            const responses = [
+                `Based on my ${domain} expertise, here's a comprehensive analysis:\n\n${context}\n\nYour query about "${message}" requires careful consideration of multiple factors. Let me break this down systematically:\n\n1. **Primary Considerations**: The main aspects to evaluate include current market conditions, regulatory requirements, and technological capabilities.\n\n2. **Strategic Approach**: A multi-faceted strategy would be most effective, combining traditional methods with innovative solutions.\n\n3. **Implementation Steps**: \n   - Phase 1: Assessment and planning\n   - Phase 2: Resource allocation\n   - Phase 3: Execution and monitoring\n   - Phase 4: Optimization and scaling\n\n4. **Risk Mitigation**: Potential challenges include market volatility, technical constraints, and regulatory compliance.\n\n5. **Success Metrics**: Key performance indicators should be established to measure progress and outcomes.\n\nWould you like me to elaborate on any specific aspect of this analysis?`,
+                
+                `I understand you're looking for insights on ${message}. As an AI specializing in ${domain}, I can provide the following perspective:\n\n## Current Landscape\nThe ${domain} sector is currently experiencing significant transformation driven by technological advancements and changing consumer behaviors.\n\n## Key Opportunities\n- Digital transformation initiatives\n- Process automation\n- Data-driven decision making\n- Sustainable practices\n\n## Recommended Actions\n1. Conduct a comprehensive assessment\n2. Develop a strategic roadmap\n3. Implement pilot programs\n4. Scale successful initiatives\n\n## Expected Outcomes\nBased on industry benchmarks, organizations following this approach typically see 30-40% improvement in efficiency and 25-35% cost reduction.\n\nWould you like more detailed guidance on any of these areas?`,
+                
+                `Great question about ${message}! In the context of ${domain}, here's what you need to know:\n\n### Understanding the Fundamentals
+The core principles involve balancing innovation with practicality while ensuring compliance with industry standards.\n\n### Best Practices
+- Maintain clear documentation
+- Implement robust testing protocols
+- Foster continuous improvement
+- Leverage data analytics\n\n### Common Pitfalls to Avoid
+- Overlooking regulatory requirements
+- Underestimating resource needs
+- Neglecting stakeholder engagement
+- Rushing implementation\n\n### Success Stories
+Several leading organizations have successfully implemented similar strategies, resulting in measurable improvements across multiple metrics.\n\nWhat specific aspect would you like to explore further?`
+            ];
+            
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function generateCodeResponse(message) {
+            const codeExamples = {
+                'javascript': `// Modern JavaScript ES6+ Solution
+const neuralNetwork = {
+    layers: [],
+    learningRate: 0.01,
+    
+    initialize(inputSize, hiddenSize, outputSize) {
+        this.layers = [
+            new Layer(inputSize, hiddenSize),
+            new Layer(hiddenSize, outputSize)
+        ];
+    },
+    
+    forward(input) {
+        return this.layers.reduce((output, layer) => {
+            return layer.activate(output || input);
+        }, null);
+    },
+    
+    train(data, epochs) {
+        for (let epoch = 0; epoch < epochs; epoch++) {
+            data.forEach(({input, target}) => {
+                const output = this.forward(input);
+                this.backpropagate(target);
+                this.updateWeights();
+            });
+        }
+    }
+};
+
+class Layer {
+    constructor(inputSize, outputSize) {
+        this.weights = Matrix.random(outputSize, inputSize);
+        this.bias = Matrix.random(outputSize, 1);
+    }
+    
+    activate(input) {
+        return this.weights.multiply(input).add(this.bias).sigmoid();
+    }
+}`,
+                
+                'python': `# Advanced Python Implementation with NumPy
+import numpy as np
+from typing import List, Tuple
+
+class AdvancedChatBot:
+    def __init__(self, model_name: str = "gpt-4-turbo"):
+        self.model_name = model_name
+        self.conversation_history = []
+        self.context_window = 128000
+        
+    def process_message(self, message: str, context: dict = None) -> str:
+        """Process user message with context awareness"""
+        # Tokenize and analyze intent
+        tokens = self._tokenize(message)
+        intent = self._classify_intent(tokens)
+        
+        # Generate response based on intent
+        if intent == "question":
+            response = self._answer_question(message, context)
+        elif intent == "task":
+            response = self._execute_task(message, context)
+        else:
+            response = self._generate_conversational_response(message)
+            
+        # Update conversation history
+        self.conversation_history.append({
+            "user": message,
+            "assistant": response,
+            "timestamp": datetime.now()
+        })
+        
+        return response
+    
+    def _tokenize(self, text: str) -> List[str]:
+        """Advanced tokenization with subword support"""
+        # Implementation details...
+        pass`,
+                
+                'html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Chat Widget</title>
+    <style>
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-widget">
+        <div class="chat-header">
+            <h3>AI Assistant</h3>
+        </div>
+        <div class="chat-messages" id="messages"></div>
+        <div class="chat-input">
+            <input type="text" placeholder="Type your message..." class="w-full p-2 border rounded">
+        </div>
+    </div>
+</body>
+</html>`
+            };
+            
+            const languages = Object.keys(codeExamples);
+            const selectedLang = languages[Math.floor(Math.random() * languages.length)];
+            
+            return `\`\`\`${selectedLang}\n${codeExamples[selectedLang]}\n\`\`\`\n\nThis code implements a sophisticated solution for your request. The architecture follows modern best practices and includes:\n\n- Modular design patterns\n- Error handling and validation\n- Performance optimizations\n- Scalable structure\n\nFeel free to modify and integrate this into your project. Would you like me to explain any specific part in detail?`;
+        }
+
+        function generateChartResponse() {
+            setTimeout(() => {
+                const chartId = 'chart-' + Date.now();
+                const canvas = document.getElementById(chartId);
+                if (canvas) {
+                    new Chart(canvas, {
+                        type: 'line',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                            datasets: [{
+                                label: 'Performance Metrics',
+                                data: [65, 78, 82, 91, 86, 95],
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            }
+                        }
+                    });
+                }
+            }, 100);
+            
+            return 'Here\'s a visual representation of the data you requested. The chart shows performance trends over the past 6 months.';
+        }
+
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'flex justify-start message-fade-in';
+            typingDiv.innerHTML = `
+                <div class="flex items-start space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 px-4 py-3 rounded-lg shadow-md">
+                        <div class="typing-indicator flex space-x-1">
+                            <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                            <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                            <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            isTyping = true;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+            isTyping = false;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('themeIcon');
+            icon.className = isDarkMode ? 'fas fa-sun text-gray-600 dark:text-gray-400' : 'fas fa-moon text-gray-600 dark:text-gray-400';
+            localStorage.setItem('darkMode', isDarkMode);
+            showToast('Theme changed successfully', 'success');
+        }
+
+        function checkDarkMode() {
+            const savedTheme = localStorage.getItem('darkMode');
+            if (savedTheme === 'true') {
+                isDarkMode = true;
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').className = 'fas fa-sun text-gray-600 dark:text-gray-400';
+            }
+        }
+
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function newChat() {
+            currentChatId = Date.now();
+            messageHistory = [];
+            document.getElementById('chatMessages').innerHTML = `
+                <div class="text-center py-8">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mb-4">
+                        <i class="fas fa-robot text-white text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">New Conversation Started</h2>
+                    <p class="text-gray-600 dark:text-gray-400">How can I assist you today?</p>
+                </div>
+            `;
+            addToChatHistory('New Chat', currentChatId);
+            showToast('New chat created', 'success');
+        }
+
+        function addToChatHistory(title, id) {
+            const historyDiv = document.getElementById('chatHistory');
+            const chatItem = document.createElement('div');
+            chatItem.className = 'p-3 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg cursor-pointer transition-colors';
+            chatItem.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-comment text-gray-400 text-sm"></i>
+                        <span class="text-sm text-gray-700 dark:text-gray-300 truncate">${title}</span>
+                    </div>
+                    <button onclick="confirmDeleteChat(${id})" class="text-gray-400 hover:text-red-500">
+                        <i class="fas fa-trash text-xs"></i>
+                    </button>
+                </div>
+            `;
+            historyDiv.insertBefore(chatItem, historyDiv.firstChild);
+        }
+
+        function confirmDeleteChat(id) {
+            showConfirmDialog('Are you sure you want to delete this chat?', () => {
+                deleteChat(id);
+                showToast('Chat deleted successfully', 'success');
+            });
+        }
+
+        function deleteChat(id) {
+            // Implementation for deleting chat
+            console.log('Deleting chat:', id);
+        }
+
+        function loadChatHistory() {
+            // Simulate loading chat history
+            addToChatHistory('Business Strategy Discussion', Date.now() - 86400000);
+            addToChatHistory('Code Review Session', Date.now() - 172800000);
+            addToChatHistory('Marketing Plan', Date.now() - 259200000);
+        }
+
+        function updateModelInfo(modelId) {
+            const model = aiModels[modelId];
+            document.getElementById('currentModelName').textContent = model.name;
+            addRecentActivity(`Switched to ${model.name}`);
+            showToast(`Model changed to ${model.name}`, 'info');
+        }
+
+        function updateDomainContext(domainId) {
+            addRecentActivity(`Domain changed to ${domainId}`);
+            showToast(`Domain changed to ${domainId}`, 'info');
+        }
+
+        function updateStats() {
+            document.getElementById('messageCount').textContent = messageCount;
+            document.getElementById('tokenCount').textContent = totalTokens.toLocaleString();
+        }
+
+        function addRecentActivity(activity) {
+            const activitiesDiv = document.getElementById('recentActivities');
+            const activityItem = document.createElement('div');
+            activityItem.className = 'flex items-center space-x-2 text-xs';
+            activityItem.innerHTML = `
+                <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                <span class="text-gray-600 dark:text-gray-400">${activity}</span>
+            `;
+            activitiesDiv.insertBefore(activityItem, activitiesDiv.firstChild);
+            
+            // Keep only last 5 activities
+            while (activitiesDiv.children.length > 5) {
+                activitiesDiv.removeChild(activitiesDiv.lastChild);
+            }
+        }
+
+        function toggleVoiceInput() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                
+                recognition.onstart = function() {
+                    addRecentActivity('Voice input activated');
+                    showToast('Voice input activated', 'info');
+                };
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('messageInput').value = transcript;
+                    document.getElementById('charCount').textContent = transcript.length;
+                    showToast('Voice input captured', 'success');
+                };
+                
+                recognition.onerror = function() {
+                    showToast('Voice input failed', 'error');
+                };
+                
+                recognition.start();
+            } else {
+                showToast('Speech recognition is not supported in your browser', 'error');
+            }
+        }
+
+        function toggleFileUpload() {
+            const fileArea = document.getElementById('fileUploadArea');
+            fileArea.classList.toggle('hidden');
+        }
+
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            const uploadedFilesDiv = document.getElementById('uploadedFiles');
+            
+            for (let file of files) {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'flex items-center justify-between p-2 bg-gray-100 dark:bg-gray-700 rounded';
+                fileItem.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-file text-gray-500"></i>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">${file.name}</span>
+                    </div>
+                    <button onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                uploadedFilesDiv.appendChild(fileItem);
+            }
+            
+            addRecentActivity(`${files.length} file(s) uploaded`);
+            showToast(`${files.length} file(s) uploaded successfully`, 'success');
+        }
+
+        function toggleCodeEditor() {
+            insertPrompt('Create a function that ');
+        }
+
+        function toggleWhiteboard() {
+            showToast('Whiteboard feature coming soon!', 'info');
+        }
+
+        function toggleMindMap() {
+            insertPrompt('Create a mind map for ');
+        }
+
+        function toggleScreenshare() {
+            showToast('Screen sharing feature coming soon!', 'info');
+        }
+
+        function toggleTranslate() {
+            insertPrompt('Translate the following to ');
+        }
+
+        function toggleCamera() {
+            showToast('Camera feature coming soon!', 'info');
+        }
+
+        // Prompt Library Functions
+        function openPromptLibrary() {
+            document.getElementById('promptLibraryModal').classList.remove('hidden');
+            loadPromptLibrary();
+        }
+
+        function closePromptLibrary() {
+            document.getElementById('promptLibraryModal').classList.add('hidden');
+        }
+
+        function loadPromptLibrary() {
+            const grid = document.getElementById('promptLibraryGrid');
+            grid.innerHTML = '';
+            
+            promptLibrary.forEach(prompt => {
+                const card = document.createElement('div');
+                card.className = 'bg-gray-50 dark:bg-gray-700 p-4 rounded-lg hover:shadow-lg transition-shadow';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between mb-2">
+                        <h3 class="font-semibold text-gray-800 dark:text-white">${prompt.title}</h3>
+                        <button onclick="toggleFavorite(${prompt.id})" class="text-yellow-500 hover:text-yellow-600">
+                            <i class="fas fa-star${prompt.favorite ? '' : '-o'}"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">${prompt.category}</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">${prompt.prompt}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500">${prompt.usage} uses</span>
+                        <div class="flex space-x-2">
+                            <button onclick="usePromptFromLibrary(${prompt.id})" class="text-blue-500 hover:text-blue-600 text-sm">
+                                Use
+                            </button>
+                            <button onclick="editPrompt(${prompt.id})" class="text-gray-500 hover:text-gray-600 text-sm">
+                                Edit
+                            </button>
+                            <button onclick="confirmDeletePrompt(${prompt.id})" class="text-red-500 hover:text-red-600 text-sm">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function createNewPrompt() {
+            showToast('Create prompt feature coming soon!', 'info');
+        }
+
+        function importPrompts() {
+            showToast('Import prompts feature coming soon!', 'info');
+        }
+
+        function usePromptFromLibrary(id) {
+            const prompt = promptLibrary.find(p => p.id === id);
+            if (prompt) {
+                document.getElementById('messageInput').value = prompt.prompt;
+                document.getElementById('charCount').textContent = prompt.prompt.length;
+                closePromptLibrary();
+                showToast('Prompt inserted successfully', 'success');
+            }
+        }
+
+        function editPrompt(id) {
+            showToast('Edit prompt feature coming soon!', 'info');
+        }
+
+        function confirmDeletePrompt(id) {
+            showConfirmDialog('Are you sure you want to delete this prompt?', () => {
+                deletePrompt(id);
+            });
+        }
+
+        function deletePrompt(id) {
+            const index = promptLibrary.findIndex(p => p.id === id);
+            if (index > -1) {
+                promptLibrary.splice(index, 1);
+                loadPromptLibrary();
+                showToast('Prompt deleted successfully', 'success');
+            }
+        }
+
+        function toggleFavorite(id) {
+            const prompt = promptLibrary.find(p => p.id === id);
+            if (prompt) {
+                prompt.favorite = !prompt.favorite;
+                loadPromptLibrary();
+                showToast(prompt.favorite ? 'Added to favorites' : 'Removed from favorites', 'success');
+            }
+        }
+
+        function insertPromptFromLibrary() {
+            openPromptLibrary();
+        }
+
+        // Prompt Settings Functions
+        function openPromptSettings() {
+            document.getElementById('promptSettingsModal').classList.remove('hidden');
+        }
+
+        function closePromptSettings() {
+            document.getElementById('promptSettingsModal').classList.add('hidden');
+        }
+
+        function savePromptSettings() {
+            showToast('Prompt settings saved successfully', 'success');
+            closePromptSettings();
+        }
+
+        // Knowledge Base Functions
+        function openKnowledgeBase() {
+            document.getElementById('knowledgeBaseModal').classList.remove('hidden');
+            loadKnowledgeBase();
+        }
+
+        function closeKnowledgeBase() {
+            document.getElementById('knowledgeBaseModal').classList.add('hidden');
+        }
+
+        function loadKnowledgeBase() {
+            const grid = document.getElementById('knowledgeBaseGrid');
+            grid.innerHTML = '';
+            
+            knowledgeBase.forEach(source => {
+                const card = document.createElement('div');
+                card.className = 'bg-gray-50 dark:bg-gray-700 p-4 rounded-lg hover:shadow-lg transition-shadow';
+                card.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i class="fas ${source.icon} text-blue-600 dark:text-blue-400"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800 dark:text-white">${source.name}</h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">${source.type} • ${source.size}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Updated: ${source.lastUpdated}</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full">
+                                    ${source.status}
+                                </span>
+                                <div class="flex space-x-2">
+                                    <button onclick="syncSource(${source.id})" class="text-blue-500 hover:text-blue-600 text-sm">
+                                        <i class="fas fa-sync"></i>
+                                    </button>
+                                    <button onclick="configureSource(${source.id})" class="text-gray-500 hover:text-gray-600 text-sm">
+                                        <i class="fas fa-cog"></i>
+                                    </button>
+                                    <button onclick="confirmDeleteSource(${source.id})" class="text-red-500 hover:text-red-600 text-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function addDataSource() {
+            showToast('Add data source feature coming soon!', 'info');
+        }
+
+        function syncKnowledgeBase() {
+            showToast('Syncing knowledge base...', 'info');
+            setTimeout(() => {
+                showToast('Knowledge base synced successfully', 'success');
+            }, 2000);
+        }
+
+        function syncSource(id) {
+            showToast('Syncing data source...', 'info');
+            setTimeout(() => {
+                showToast('Data source synced successfully', 'success');
+            }, 1500);
+        }
+
+        function configureSource(id) {
+            showToast('Configure source feature coming soon!', 'info');
+        }
+
+        function confirmDeleteSource(id) {
+            showConfirmDialog('Are you sure you want to delete this data source?', () => {
+                deleteSource(id);
+            });
+        }
+
+        function deleteSource(id) {
+            const index = knowledgeBase.findIndex(s => s.id === id);
+            if (index > -1) {
+                knowledgeBase.splice(index, 1);
+                loadKnowledgeBase();
+                showToast('Data source deleted successfully', 'success');
+            }
+        }
+
+        function insertKnowledgeBase() {
+            openKnowledgeBase();
+        }
+
+        function openKBSettings() {
+            showToast('Knowledge base settings coming soon!', 'info');
+        }
+
+        // Payments Functions
+        function openPayments() {
+            document.getElementById('paymentsModal').classList.remove('hidden');
+        }
+
+        function closePayments() {
+            document.getElementById('paymentsModal').classList.add('hidden');
+        }
+
+        function addPaymentMethod() {
+            showToast('Add payment method feature coming soon!', 'info');
+        }
+
+        function confirmDeletePayment(method) {
+            showConfirmDialog(`Are you sure you want to delete ${method}?`, () => {
+                deletePaymentMethod(method);
+            });
+        }
+
+        function deletePaymentMethod(method) {
+            showToast(`Payment method ${method} deleted successfully`, 'success');
+        }
+
+        // Billing Functions
+        function openBilling() {
+            document.getElementById('billingModal').classList.remove('hidden');
+            loadBillingData();
+        }
+
+        function closeBilling() {
+            document.getElementById('billingModal').classList.add('hidden');
+        }
+
+        function loadBillingData() {
+            const tbody = document.getElementById('billingTableBody');
+            tbody.innerHTML = '';
+            
+            billingData.forEach(bill => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200 dark:border-gray-700';
+                row.innerHTML = `
+                    <td class="py-3 px-4 text-sm text-gray-700 dark:text-gray-300">${bill.date}</td>
+                    <td class="py-3 px-4 text-sm text-gray-700 dark:text-gray-300">${bill.description}</td>
+                    <td class="py-3 px-4 text-sm font-semibold text-gray-800 dark:text-white">${bill.amount}</td>
+                    <td class="py-3 px-4">
+                        <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full">
+                            ${bill.status}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <button onclick="downloadInvoice('${bill.invoice}')" class="text-blue-500 hover:text-blue-600 text-sm">
+                            <i class="fas fa-download mr-1"></i>Download
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function downloadInvoice(invoice) {
+            showToast(`Downloading invoice ${invoice}...`, 'info');
+            setTimeout(() => {
+                showToast(`Invoice ${invoice} downloaded successfully`, 'success');
+            }, 1500);
+        }
+
+        function downloadInvoices() {
+            showToast('Downloading all invoices...', 'info');
+            setTimeout(() => {
+                showToast('All invoices downloaded successfully', 'success');
+            }, 2000);
+        }
+
+        function showTemplates() {
+            document.getElementById('templatesModal').classList.remove('hidden');
+        }
+
+        function closeTemplatesModal() {
+            document.getElementById('templatesModal').classList.add('hidden');
+        }
+
+        function useTemplate(templateId) {
+            const templates = {
+                'business-plan': 'Generate a comprehensive business plan for a startup in the tech industry, including market analysis, financial projections, and growth strategy.',
+                'marketing': 'Create a detailed marketing strategy for a new product launch, including target audience analysis, channel selection, and KPIs.',
+                'code-review': 'Review the following code for best practices, performance optimization, and potential security vulnerabilities.',
+                'research': 'Write a research paper on the impact of artificial intelligence on modern business practices.',
+                'email': 'Draft a professional email to a potential client introducing our services and proposing a meeting.',
+                'presentation': 'Create an outline for a 15-minute presentation on sustainable business practices.'
+            };
+            
+            document.getElementById('messageInput').value = templates[templateId];
+            document.getElementById('charCount').textContent = templates[templateId].length;
+            closeTemplatesModal();
+            showToast('Template inserted successfully', 'success');
+        }
+
+        function showIntegrations() {
+            document.getElementById('integrationModal').classList.remove('hidden');
+        }
+
+        function closeIntegrationModal() {
+            document.getElementById('integrationModal').classList.add('hidden');
+        }
+
+        function selectIntegration(type) {
+            const codes = {
+                'widget': `&lt;!-- NeuralVerse AI Chat Widget --&gt;
+&lt;script src="https://neuralverse.ai/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  NeuralVerseAI.init({
+    apiKey: "your-api-key",
+    position: "bottom-right",
+    theme: "light",
+    domain: "general"
+  });
+&lt;/script&gt;`,
+                'api': `// NeuralVerse AI API Integration
+const NeuralVerseAPI = {
+  baseURL: 'https://api.neuralverse.ai/v1',
+  apiKey: 'your-api-key',
+  
+  async chat(message, options = {}) {
+    const response = await fetch(\`\${this.baseURL}/chat\`, {
+      method: 'POST',
+      headers: {
+        'Authorization': \`Bearer \${this.apiKey}\`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message,
+        model: options.model || 'gpt4-turbo',
+        domain: options.domain || 'general'
+      })
+    });
+    return response.json();
+  }
+};`,
+                'iframe': `&lt;!-- NeuralVerse AI iFrame Embed --&gt;
+&lt;iframe 
+  src="https://neuralverse.ai/chat?theme=light&domain=general" 
+  width="100%" 
+  height="600" 
+  frameborder="0"&gt;
+&lt;/iframe&gt;`
+            };
+            
+            document.getElementById('integrationCode').textContent = codes[type];
+            showToast(`Selected ${type} integration`, 'info');
+        }
+
+        function copyIntegrationCode() {
+            const code = document.getElementById('integrationCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('Integration code copied to clipboard!', 'success');
+            }).catch(() => {
+                showToast('Failed to copy code', 'error');
+            });
+        }
+
+        function showAnalytics() {
+            document.getElementById('analyticsModal').classList.remove('hidden');
+            renderAnalyticsCharts();
+        }
+
+        function closeAnalyticsModal() {
+            document.getElementById('analyticsModal').classList.add('hidden');
+        }
+
+        function initializeCharts() {
+            // Initialize charts when needed
+        }
+
+        function renderAnalyticsCharts() {
+            // Usage Chart
+            const usageCtx = document.getElementById('usageChart');
+            if (usageCtx) {
+                new Chart(usageCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'API Calls',
+                            data: [1200, 1900, 1500, 2100, 2300, 1800, 1400],
+                            borderColor: 'rgb(59, 130, 246)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+            
+            // Domains Chart
+            const domainsCtx = document.getElementById('domainsChart');
+            if (domainsCtx) {
+                new Chart(domainsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Technology', 'Healthcare', 'Finance', 'Education', 'Other'],
+                        datasets: [{
+                            data: [35, 25, 20, 15, 5],
+                            backgroundColor: [
+                                'rgb(59, 130, 246)',
+                                'rgb(34, 197, 94)',
+                                'rgb(168, 85, 247)',
+                                'rgb(251, 146, 60)',
+                                'rgb(156, 163, 175)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        function exportChat() {
+            const chatData = {
+                chatId: currentChatId,
+                messages: messageHistory,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(chatData, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `chat-export-${currentChatId}.json`;
+            a.click();
+            
+            addRecentActivity('Chat exported');
+            showToast('Chat exported successfully', 'success');
+        }
+
+        function insertPrompt(prompt) {
+            document.getElementById('messageInput').value = prompt;
+            document.getElementById('charCount').textContent = prompt.length;
+            document.getElementById('messageInput').focus();
+        }
+
+        function copyMessage(button) {
+            const messageContent = button.closest('.bg-white, .bg-gray-800').querySelector('.prose, pre, img');
+            if (messageContent) {
+                const text = messageContent.textContent || messageContent.src;
+                navigator.clipboard.writeText(text).then(() => {
+                    button.innerHTML = '<i class="fas fa-check text-green-500"></i>';
+                    showToast('Message copied to clipboard', 'success');
+                    setTimeout(() => {
+                        button.innerHTML = '<i class="fas fa-copy"></i>';
+                    }, 2000);
+                }).catch(() => {
+                    showToast('Failed to copy message', 'error');
+                });
+            }
+        }
+
+        function regenerateResponse() {
+            const lastUserMessage = messageHistory.filter(m => m.role === 'user').pop();
+            if (lastUserMessage) {
+                showTypingIndicator();
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    generateAIResponse(lastUserMessage.content);
+                    showToast('Response regenerated', 'info');
+                }, 1500);
+            }
+        }
+
+        function likeMessage(button) {
+            button.classList.add('text-green-500');
+            button.classList.remove('text-gray-500');
+            addRecentActivity('Message liked');
+            showToast('Message liked', 'success');
+        }
+
+        function dislikeMessage(button) {
+            button.classList.add('text-red-500');
+            button.classList.remove('text-gray-500');
+            addRecentActivity('Message disliked');
+            showToast('Feedback recorded', 'info');
+        }
+
+        function saveSettings() {
+            // Save settings logic
+            toggleSettings();
+            addRecentActivity('Settings saved');
+            showToast('Settings saved successfully', 'success');
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
